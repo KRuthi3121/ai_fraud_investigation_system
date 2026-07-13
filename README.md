@@ -144,13 +144,14 @@ FastAPI Deployment
 - Correlation analysis
 - Feature relationship analysis
 - EDA summary
+- Data preprocessing (sentinel values → NaN, constant feature removal)
+- Temporal train/test split (months 0–5 train / 6–7 test, per the BAF paper protocol)
 
 ---
 
 ## In Progress
 
-- Data preprocessing
-- Feature engineering
+- Baseline model development
 - Class imbalance handling
 - Model training
 
@@ -161,9 +162,9 @@ FastAPI Deployment
 | Phase | Status |
 |--------|--------|
 | Exploratory Data Analysis | ✅ Completed |
-| Data Preprocessing | ⏳ In Progress |
+| Data Preprocessing | ✅ Completed |
 | Feature Engineering | ⏳ Planned |
-| Model Development | ⏳ Planned |
+| Model Development | ⏳ In Progress |
 | Explainability | ⏳ Planned |
 | Deployment | ⏳ Planned |
 
