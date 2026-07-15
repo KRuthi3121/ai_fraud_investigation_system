@@ -39,6 +39,16 @@ This project uses the **Bank Account Fraud (BAF) Dataset**, a synthetic financia
 
 The dataset contains customer demographic, behavioural, financial, and device-related information designed to simulate real-world fraud detection scenarios.
 
+### Data Setup
+
+The dataset is not included in this repository due to file size (GitHub's 100MB limit) and licensing. To reproduce the project:
+
+1. Download the dataset from Kaggle: [Bank Account Fraud Dataset Suite (NeurIPS 2022)](https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022)
+2. Extract the archive into `data/raw/` so that `data/raw/archive/Base.csv` exists.
+3. Run `notebooks/02_Data_Preprocessing.ipynb` to generate the processed train/test splits in `data/processed/`.
+
+The dataset documentation (datasheet) is available in the [official BAF repository](https://github.com/feedzai/bank-account-fraud).
+
 ---
 
 ## Project Structure
