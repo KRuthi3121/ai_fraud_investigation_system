@@ -64,17 +64,18 @@ ai_fraud_detection_system/
 ├── notebooks/
 │   ├── 01_Exploratory_Data_Analysis.ipynb
 │   ├── 02_Data_Preprocessing.ipynb
-│   ├── 03_Model_Development.ipynb
-│   ├── 04_Model_Evaluation.ipynb
-│   └── 05_Model_Explainability.ipynb
+│   ├── 03_Baseline_Models.ipynb
+│   ├── 04_XGBoost_Tuning.ipynb
+│   ├── 05_SHAP_Explainability.ipynb
+│   └── 06_LLM_Investigation_Assistant.ipynb
 │
 ├── src/
-│   ├── api/
+│   ├── api/              # FastAPI app and request/response schemas
 │   ├── data/
-│   ├── explainability/
-│   ├── features/
-│   ├── models/
-│   └── rag/
+│   ├── explainability/    # SHAP explainer
+│   ├── features/          # Shared preprocessing (used by notebooks and the API)
+│   ├── models/            # Trained model loading and prediction
+│   └── llm/               # Claude-powered investigation summaries
 │
 ├── models/
 ├── docs/
@@ -156,14 +157,18 @@ FastAPI Deployment
 - EDA summary
 - Data preprocessing (sentinel values → NaN, constant feature removal)
 - Temporal train/test split (months 0–5 train / 6–7 test, per the BAF paper protocol)
+- Baseline models (dummy, logistic regression, default XGBoost) evaluated with imbalance-aware metrics (PR-AUC, recall@5% FPR)
+- XGBoost hyperparameter tuning using a chronological validation split
+- SHAP-based global and local model explainability
+- LLM-powered investigation summaries (Claude API), grounded in training-data context to prevent hallucinated interpretations
+- FastAPI service wrapping the full predict → explain → summarise pipeline, with a fast (model-only) and a deep (SHAP + LLM) endpoint tier
 
 ---
 
 ## In Progress
 
-- Baseline model development
-- Class imbalance handling
-- Model training
+- Docker containerisation
+- Azure deployment
 
 ---
 
@@ -173,19 +178,17 @@ FastAPI Deployment
 |--------|--------|
 | Exploratory Data Analysis | ✅ Completed |
 | Data Preprocessing | ✅ Completed |
-| Feature Engineering | ⏳ Planned |
-| Model Development | ⏳ In Progress |
-| Explainability | ⏳ Planned |
-| Deployment | ⏳ Planned |
+| Baseline Models | ✅ Completed |
+| XGBoost Tuning | ✅ Completed |
+| Explainability (SHAP) | ✅ Completed |
+| LLM Investigation Assistant | ✅ Completed |
+| FastAPI Deployment (local) | ✅ Completed |
+| Containerisation & Cloud Deployment | ⏳ In Progress |
 
 ## Planned
 
-- XGBoost optimisation
-- SHAP explainability
-- FastAPI deployment
 - Docker containerisation
 - Azure deployment
-- LLM-powered fraud investigation assistant
 
 ---
 
