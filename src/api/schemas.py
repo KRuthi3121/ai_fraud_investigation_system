@@ -36,17 +36,23 @@ class Application(BaseModel):
 
     model_config = {
         "json_schema_extra": {
+            # A real application from the test set (row 55117 among months 6-7 in
+            # Base.csv), the same one explained by hand in notebooks 05 and 06.
+            # Verified: the API returns 99.16% fraud probability for this input,
+            # matching the notebooks exactly.
             "example": {
-                "income": 0.9, "name_email_similarity": 0.15, "prev_address_months_count": -1,
-                "current_address_months_count": 25, "customer_age": 40, "days_since_request": 0.006,
-                "intended_balcon_amount": -1.5, "payment_type": "AA", "zip_count_4w": 1059,
-                "velocity_6h": 5000.0, "velocity_24h": 4500.0, "velocity_4w": 4800.0,
-                "bank_branch_count_8w": 0, "date_of_birth_distinct_emails_4w": 2,
+                "income": 0.9, "name_email_similarity": 0.1520865859082911,
+                "prev_address_months_count": -1, "current_address_months_count": 103,
+                "customer_age": 50, "days_since_request": 0.0017820755375485,
+                "intended_balcon_amount": -1.3427580438530329, "payment_type": "AC",
+                "zip_count_4w": 1014, "velocity_6h": 7660.101283384148,
+                "velocity_24h": 4822.332103532829, "velocity_4w": 4077.407701871341,
+                "bank_branch_count_8w": 1, "date_of_birth_distinct_emails_4w": 2,
                 "employment_status": "CA", "credit_risk_score": 276, "email_is_free": 1,
                 "housing_status": "BA", "phone_home_valid": 0, "phone_mobile_valid": 1,
-                "bank_months_count": -1, "has_other_cards": 0, "proposed_credit_limit": 2000.0,
-                "foreign_request": 1, "source": "INTERNET", "session_length_in_minutes": 16.2,
-                "device_os": "windows", "keep_alive_session": 1, "device_distinct_emails_8w": 1,
+                "bank_months_count": -1, "has_other_cards": 0, "proposed_credit_limit": 2000,
+                "foreign_request": 1, "source": "INTERNET", "session_length_in_minutes": 41.13000265110511,
+                "device_os": "windows", "keep_alive_session": 0, "device_distinct_emails_8w": 1,
             }
         }
     }
