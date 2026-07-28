@@ -8,3 +8,6 @@ scikit-learn
 xgboost
 pyarrow
 shap
+anthropic
+python-dotenv
+
