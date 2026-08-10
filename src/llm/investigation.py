@@ -1,12 +1,13 @@
 from pathlib import Path
 
 import anthropic
-import pandas as pd
+import joblib
+import numpy as np
 from dotenv import load_dotenv
 
 from src.features.preprocessing import CATEGORICAL_COLS
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "processed"
+MODEL_DIR = Path(__file__).resolve().parents[2] / "models"
 
 load_dotenv()
 
@@ -25,9 +26,7 @@ whether a raw number is high or low, and never assume a unit like dollars unless
 - Do not use technical jargon like "SHAP value", "log-odds", or "percentile" in the summary itself."""
 
 _client = None
-_train_df = None
-_train_enc = None
-_overall_fraud_rate = None
+_stats = None
 
 
 def _get_client():
@@ -37,14 +36,16 @@ def _get_client():
     return _client
 
 
-def _load_training_context(feature_columns):
-    global _train_df, _train_enc, _overall_fraud_rate
-    if _train_df is None:
-        _train_df = pd.read_parquet(DATA_DIR / "train.parquet")
-        _train_enc = pd.get_dummies(_train_df, columns=CATEGORICAL_COLS)
-        _train_enc = _train_enc.reindex(columns=feature_columns, fill_value=0)
-        _overall_fraud_rate = _train_df["fraud_bool"].mean()
-    return _train_df, _train_enc, _overall_fraud_rate
+def _load_stats():
+    """Load the precomputed grounding statistics (see scripts/build_grounding_stats.py).
+
+    Serving never touches the training data: everything needed to describe a
+    feature relative to the training distribution lives in this small artifact.
+    """
+    global _stats
+    if _stats is None:
+        _stats = joblib.load(MODEL_DIR / "grounding_stats.joblib")
+    return _stats
 
 
 def _is_dummy_column(col):
@@ -54,34 +55,41 @@ def _is_dummy_column(col):
     return None, None
 
 
-def _describe_feature(col, value, feature_columns):
-    train_df, train_enc, overall_fraud_rate = _load_training_context(feature_columns)
+def _describe_feature(col, value):
+    stats = _load_stats()
+
+    if value is None or (isinstance(value, float) and np.isnan(value)):
+        return f"{col} = not provided for this application"
+
     base_col, category_value = _is_dummy_column(col)
     if base_col is not None:
         if value:
-            mask = train_df[base_col] == category_value
-            rate = train_df.loc[mask, "fraud_bool"].mean()
-            return f"{base_col} = {category_value} (this category's fraud rate is {rate:.1%}, vs {overall_fraud_rate:.1%} overall)"
-        else:
-            return f"{base_col} is not {category_value}"
-    else:
-        pct = (train_enc[col] < value).mean()
-        return f"{col} = {value} (higher than {pct:.0%} of applicants in the training data)"
+            rate = stats["category_fraud_rates"][col]
+            overall = stats["overall_fraud_rate"]
+            return (f"{base_col} = {category_value} (this category's fraud rate is "
+                    f"{rate:.1%}, vs {overall:.1%} overall)")
+        return f"{base_col} is not {category_value}"
+
+    quantiles = stats["quantiles"][col]
+    # Cap at 99%: a value at the very top of the distribution is not "higher
+    # than 100% of applicants", which reads as nonsense in the generated text.
+    pct = min(np.searchsorted(quantiles, value) / (len(quantiles) - 1), 0.99)
+    return f"{col} = {value} (higher than {pct:.0%} of applicants in the training data)"
 
 
-def _format_explanation(explanation: dict, feature_columns: list[str]) -> str:
+def _format_explanation(explanation: dict) -> str:
     lines = [f"Predicted fraud probability: {explanation['predicted_probability']:.2%}", ""]
     lines.append("Top contributing factors (positive pushes toward fraud, negative pushes away):")
     for f in explanation["top_features"]:
-        description = _describe_feature(f["feature"], f["value"], feature_columns)
+        description = _describe_feature(f["feature"], f["value"])
         sign = "+" if f["contribution"] >= 0 else ""
         lines.append(f"- {description}: {sign}{f['contribution']:.3f}")
     return "\n".join(lines)
 
 
-def generate_summary(explanation: dict, feature_columns: list[str]) -> str:
+def generate_summary(explanation: dict) -> str:
     """Turn a SHAP explanation into a plain-English investigation summary."""
-    shap_text = _format_explanation(explanation, feature_columns)
+    shap_text = _format_explanation(explanation)
 
     client = _get_client()
     response = client.messages.create(
