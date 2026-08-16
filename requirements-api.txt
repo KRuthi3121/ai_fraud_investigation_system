@@ -1,0 +1,17 @@
+# Serving dependencies only.
+#
+# Deliberately excludes jupyter, ipykernel, matplotlib, seaborn (exploration
+# only) and pyarrow (no parquet is read at serving time since the grounding
+# statistics were precomputed). See requirements.txt for the full development
+# environment.
+
+pandas
+numpy
+scikit-learn
+xgboost
+shap
+joblib
+anthropic
+python-dotenv
+fastapi
+uvicorn

@@ -1,0 +1,14 @@
+# Keep the build context small: none of this belongs in a serving image.
+
+data/
+notebooks/
+docs/
+scripts/
+.venv/
+.git/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# Never bake secrets into an image. The API key is passed at runtime.
+.env

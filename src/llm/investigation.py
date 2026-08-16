@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import anthropic
@@ -32,7 +33,13 @@ _stats = None
 def _get_client():
     global _client
     if _client is None:
-        _client = anthropic.Anthropic()
+        # Strip whitespace defensively: python-dotenv trims stray spaces
+        # around "KEY= value" automatically, but not every way of setting an
+        # env var does (e.g. `docker run --env-file`), and a leading space
+        # turns into an invalid HTTP header value that fails with a
+        # confusing connection error rather than an auth error.
+        api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+        _client = anthropic.Anthropic(api_key=api_key)
     return _client
 
 
